@@ -3,6 +3,7 @@ package com.ahmesh.app
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -42,9 +43,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // STEP 1: Configure App Check with launch intent before any DI or Firebase operations
-        configureAppCheck(this, intent)
-        pendingShortcutDestination = AppShortcutRouter.parseDestination(intent)
+
+        try {
+            configureAppCheck(this, intent)
+        } catch (e: Exception) {
+            Log.w("MainActivity", "App Check skipped in offline/unconfigured mode", e)
+        }
+
+        pendingShortcutDestination = try {
+            AppShortcutRouter.parseDestination(intent)
+        } catch (_: Exception) {
+            null
+        }
 
         enableEdgeToEdge()
         setContent {
@@ -82,14 +92,22 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        AppShortcutRouter.parseDestination(intent)?.let { destination ->
-            pendingShortcutDestination = destination
+        try {
+            AppShortcutRouter.parseDestination(intent)?.let { destination ->
+                pendingShortcutDestination = destination
+            }
+        } catch (_: Exception) {
+            // Ignore malformed intent extras
         }
     }
 
     override fun onDestroy() {
         if (!isChangingConfigurations) {
-            biometricAuthManager.cancelAuthentication()
+            try {
+                biometricAuthManager.cancelAuthentication()
+            } catch (_: Exception) {
+                // Ignore cleanup error on destroy
+            }
         }
         super.onDestroy()
     }
