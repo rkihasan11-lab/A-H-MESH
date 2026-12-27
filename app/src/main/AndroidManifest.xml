@@ -14,7 +14,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" />
 
-    <application android:name="com.ahmesh.app.AHMeshApplication"
+    <application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:name="com.ahmesh.app.AHMeshApplication"
         android:allowBackup="true"
         android:label="AH Mesh"
         android:supportsRtl="true"
