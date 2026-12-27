@@ -117,3 +117,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
+
+dependencies {
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
+}
